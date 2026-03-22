@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Reto Vial: Puzzle Móvil Completo | Chimalpa</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            background-color: #ccf1f1; 
+            font-family: 'Inter', sans-serif; 
+            margin: 0; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            overflow-x: hidden; 
+            min-height: 100vh;
+            touch-action: manipulation;
+        }
+
+        header { background-color: #ffffff; display: flex; align-items: center; padding: 10px 5%; position: fixed; width: 100%; top: 0; z-index: 1000; box-shadow: 0 2px 15px rgba(0,0,0,0.05); border-bottom: 3px solid #008784; box-sizing: border-box; }
+        #main-logo { height: 60px; width: auto; }
+
+        /* --- BOTÓN DE SALIDA CORREGIDO (ABAJO DEL HEADER) --- */
+        .game-controls-top {
+            width: 100%;
+            display: flex;
+            justify-content: flex-start; /* Alineado a la izquierda */
+            padding: 0 5%; /* Mismo padding que el header */
+            box-sizing: border-box;
+            margin-top: 100px; /* Separación para no tapar el header */
+            margin-bottom: -15px; /* Ajuste para acercarlo al título */
+            z-index: 900;
+        }
+
+        .btn-exit {
+            background: linear-gradient(135deg, #875A7B 0%, #6d4963 100%); /* Degradado Morado Puzzle */
+            color: white;
+            padding: 8px 15px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 10px rgba(135,90,123,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .btn-exit:hover { 
+            filter: brightness(1.1); 
+            transform: translateX(3px); /* Efecto de movimiento lateral */
+            box-shadow: 0 6px 15px rgba(135,90,123,0.4);
+        }
+
+        /* Ajuste del contenedor principal para que el título no quede tan abajo */
+        .game-container { 
+            margin-top: 30px; /* Reducido, ya que el botón ocupa espacio arriba */
+            text-align: center; 
+            padding: 10px; 
+            max-width: 900px; 
+            width: 95%; 
+        }
+        
+        .game-area { display: flex; flex-direction: column; align-items: center; gap: 20px; transition: opacity 0.5s; }
+
+        #puzzle-board { 
+            display: grid; background-color: #d1d8d7; border: 4px solid #008784; 
+            width: 320px; height: 320px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); 
+            border-radius: 10px; overflow: hidden; gap: 0; 
+        }
+
+        .drop-zone { 
+            background-color: #f0f4f3; border: 1px solid rgba(0,0,0,0.05); 
+            width: 100%; height: 100%; box-sizing: border-box; 
+            display: flex; justify-content: center; align-items: center; position: relative;
+        }
+
+        .drop-zone::after {
+            content: '\f12e'; font-family: 'Font Awesome 6 Free'; font-weight: 900;
+            color: rgba(0, 135, 132, 0.1); font-size: 1.5rem; position: absolute;
+        }
+
+        .pieces-menu-wrapper {
+            width: 100%; max-width: 500px; background-color: #ffffff; padding: 15px; 
+            border-radius: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); border: 2px solid #eaeaea;
+        }
+
+        #pieces-container { 
+            display: flex; flex-wrap: nowrap; gap: 10px; overflow-x: auto; 
+            padding: 10px 5px; min-height: 100px; align-items: center; 
+            background-color: #ffffff; border-radius: 10px;
+        }
+
+        .piece { 
+            cursor: grab; background-repeat: no-repeat; border: 2px solid #fff; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15); flex-shrink: 0; 
+            border-radius: 8px; z-index: 10; touch-action: none;
+        }
+
+        .fixed { cursor: default !important; border: none !important; box-shadow: none !important; border-radius: 0 !important; }
+
+        .flip-card { display: none; width: 320px; height: 320px; perspective: 1000px; margin: 20px auto; }
+        .flip-card-inner { position: relative; width: 100%; height: 100%; transition: transform 0.8s; transform-style: preserve-3d; }
+        .flipped .flip-card-inner { transform: rotateY(180deg); }
+        .flip-front, .flip-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 15px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; }
+        .flip-front img { width: 100%; height: 100%; object-fit: contain; }
+        .flip-back { background-color: #008784; color: white; transform: rotateY(180deg); }
+
+        .btn-next { padding: 10px 20px; background-color: #f1c40f; color: #333; border: none; border-radius: 8px; font-weight: 800; cursor: pointer; margin-top: 10px; }
+        .difficulty-container { display: flex; gap: 5px; justify-content: center; margin-bottom: 15px; }
+        .btn-diff { padding: 8px 15px; border: none; border-radius: 8px; color: white; cursor: pointer; font-weight: 700; font-size: 0.8rem; }
+        .facil { background: #28a745; } .medio { background: #f1c40f; color: #333; } .dificil { background: #dc3545; }
+
+        @media (max-width: 768px) {
+            .game-controls-top { margin-top: 85px; padding: 0 3%; }
+            .btn-exit { font-size: 0.7rem; padding: 6px 12px; }
+            .game-container { margin-top: 25px; }
+            #puzzle-board, .flip-card { width: 280px; height: 280px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="index.html"><img src="assets/logo.png" alt="Logo Chimalpa" id="main-logo"></a>
+    </header>
+
+    <div class="game-controls-top">
+        <a href="juegos.html" class="btn-exit">
+            <i class="fas fa-times-circle"></i> SALIR
+        </a>
+    </div>
+
+    <div class="game-container">
+        <h1 style="font-weight: 800; color: #333; font-size: 1.5rem;">Puzzle de Seguridad Vial</h1>
+        
+        <div class="difficulty-container" id="selector">
+            <button class="btn-diff facil" onclick="initGame(3)">FÁCIL</button>
+            <button class="btn-diff medio" onclick="initGame(5)">MEDIO</button>
+            <button class="btn-diff dificil" onclick="initGame(7)">DIFÍCIL</button>
+        </div>
+
+        <div class="game-area" id="main-game-area">
+            <div id="puzzle-board"></div>
+            <div class="pieces-menu-wrapper">
+                <h3 style="margin:0; font-size: 0.8rem; color: #888;">Nivel <span id="lvl-num"></span>: <span id="level-title-display"></span></h3>
+                <div id="pieces-container"></div>
+            </div>
+            <button style="background:none; border:none; color:#666; text-decoration:underline; font-size: 0.7rem; cursor:pointer;" onclick="resetProgress()">Reiniciar Juego</button>
+        </div>
+
+        <div class="flip-card" id="reveal-card">
+            <div class="flip-card-inner">
+                <div class="flip-front"><img id="full-img-view" src=""></div>
+                <div class="flip-back">
+                    <h2 id="info-title" style="font-size: 1.2rem;"></h2>
+                    <p id="info-desc" style="font-size: 0.9rem;"></p>
+                    <button class="btn-next" onclick="nextLevel()">Siguiente <i class="fas fa-chevron-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Toda tu lógica de JavaScript se mantiene igual ---
+        const levels = [
+            // --- PEATONES ---
+            { name: "Paso Peatonal", img: "assets/sp-peaton.png", desc: "Indica la zona donde los conductores deben ceder el paso obligatoriamente al peatón." },
+            { name: "Zona Escolar", img: "assets/sp-escolar.png", desc: "Presencia de centros educativos. Reduzca la velocidad y extreme precauciones." },
+            { name: "Hospital/Discapacidad", img: "assets/sp-hospital.png", desc: "Zona de cruce para personas con movilidad limitada o adultos mayores." },
+            { name: "Prohibido Peatones", img: "assets/sr-no-peaton.png", desc: "Se utiliza en zonas de alta peligrosidad donde el tránsito peatonal representa un riesgo mortal." },
+            { name: "Límite de Velocidad", img: "assets/sr-velocidad.png", desc: "A menor velocidad del vehículo motorizado, mayor es la probabilidad de supervivencia del peatón." },
+            { name: "Paso a Desnivel", img: "assets/si-puente.png", desc: "Indica la ubicación de puentes o túneles diseñados para cruzar vías rápidas de forma segura." },
+            { name: "Zona Peatonal", img: "assets/si-zona-peatonal.png", desc: "Se señala áreas exclusivas para el tránsito a pie, restringidas para vehículos motorizados." },
+            // --- CICLISTAS ---
+            { name: "Cruce Ciclistas", img: "assets/sp-cruce-ciclistas.png", desc: "Alerta a conductores sobre la proximidad de zonas donde circulan o cruzan bicicletas frecuentemente." },
+            { name: "Solo Bicicletas", img: "assets/sr-solo-bicis.png", desc: "Indica una vía o carril donde únicamente se permite la circulación de bicicletas." },
+            { name: "No Bicis", img: "assets/sr-no-bicis.png", desc: "Indica vías rápidas o zonas de alto riesgo donde el tránsito de ciclistas no está permitido." },
+            { name: "Ciclovía", img: "assets/si-ciclovia.png", desc: "Indica el inicio de una ruta diseñada y señalizada especialmente para ciclistas." },
+            { name: "Caja Bici", img: "assets/pav-caja-bici.png", desc: "Zona de espera que permite a los ciclistas posicionarse delante de los autos en los semáforos." },
+            { name: "Prioridad Ciclista", img: "assets/pav-compartido.png", desc: "Indica que el carril es compartido y que el ciclista tiene derecho a ocupar todo el carril derecho." },
+            // --- TRANSPORTE PÚBLICO ---
+            { name: "Salida de Autobuses", img: "assets/sp-bus.png", desc: "Advierte sobre la proximidad de terminales o paraderos donde los autobuses se incorporan al tránsito." },
+            { name: "Cruce Eléctrico", img: "assets/sp-tranvia.png", desc: "Advierte la presencia de vías de transporte masivo como trenes ligeros o trolebuses." },
+            { name: "Solo Bus", img: "assets/sr-solo-bus.png", desc: "Indica que el carril está reservado únicamente para transporte público." },
+            { name: "Prohibido Parar", img: "assets/sr-prohibido-parar.png", desc: "Zonas donde el transporte público no debe detenerse para evitar congestionamiento." },
+            { name: "Prohibido Buses", img: "assets/sr-prohibido-bus.png", desc: "Indica calles donde no se permite el paso de unidades de transporte pesado." },
+            { name: "Parada de Bus", img: "assets/si-parada.png", desc: "Punto oficial para el ascenso y descenso seguro de pasajeros." },
+            { name: "Sitio de Taxi", img: "assets/si-taxi.png", desc: "Indica un lugar reservado exclusivamente para el estacionamiento y servicio de taxis." },
+            { name: "Terminal", img: "assets/si-terminal.png", desc: "Informa sobre la ubicación de una estación de transferencia o terminal de rutas." },
+            { name: "Carril Bus", img: "assets/pav-solo-bus.png", desc: "Texto pintado en el pavimento que delimita el carril preferencial para el transporte colectivo." },
+            // --- CARGA ---
+            { name: "Altura", img: "assets/sp-altura.png", desc: "Advierte sobre puentes o túneles con altura limitada." },
+            { name: "Anchura", img: "assets/sp-anchura.png", desc: "Indica pasos estrechos donde un camión de grandes dimensiones podría quedar atrapado." },
+            { name: "Peso Máximo", img: "assets/sr-peso-maximo.png", desc: "Restringe el paso a vehículos que excedan las toneladas permitidas." },
+            { name: "Prohibido Carga", img: "assets/sr-no-carga.png", desc: "Zonas donde no se permite la circulación de transporte pesado." },
+            { name: "Longitud", img: "assets/sr-longitud.png", desc: "Prohíbe el paso a tráileres o camiones que excedan el largo permitido." },
+            { name: "Zona de Maniobras", img: "assets/si-zona-carga.png", desc: "Área exclusiva para labores de logística sin obstruir el tránsito." },
+            // --- VIALIDAD GENERAL ---
+            { name: "Curva Cerrada", img: "assets/sp-curva-cerrada.png", desc: "Indica la proximidad de una curva donde es necesario disminuir la velocidad." },
+            { name: "Tope", img: "assets/sp-tope.png", desc: "Advierte sobre un tope o vibradores en la superficie de rodamiento." },
+            { name: "Semáforo", img: "assets/sp-semaforo.png", desc: "Alerta sobre un control semafórico adelante para evitar frenados de pánico." },
+            { name: "Piso Resbaloso", img: "assets/sp-piso-resbaloso.png", desc: "Advierte sobre tramos de carretera que pueden ser peligrosos cuando están mojados." },
+            { name: "Alto", img: "assets/sr-alto.png", desc: "Obligación de detener el vehículo por completo." },
+            { name: "Ceda el Paso", img: "assets/sr-ceda-el-paso.png", desc: "Indica que el conductor debe bajar la velocidad y detenerse si es necesario." },
+            { name: "No Estacionarse", img: "assets/sr-no-estacionarse.png", desc: "Mantiene las vías libres para el flujo vehicular." },
+            { name: "No vuelta en U", img: "assets/sr-no-u.png", desc: "Restringe la vuelta en 'U' por seguridad." },
+            { name: "Estacionamiento", img: "assets/si-estacionamiento.png", desc: "Indica espacios autorizados para dejar el vehículo de forma segura." },
+            { name: "Inicio de dos carriles", img: "assets/si-transicion.png", desc: "Informa sobre el inicio de una transición de uno a dos carriles." }
+        ];
+
+        let currentLevel = 0;
+        let gridSize = 3;
+        const boardSize = 320; 
+
+        function initGame(size) {
+            gridSize = size;
+            const savedLvl = localStorage.getItem('chimalpa_puzzle_lvl');
+            if (savedLvl) currentLevel = parseInt(savedLvl);
+            
+            document.getElementById('lvl-num').innerText = currentLevel + 1;
+            document.getElementById('level-title-display').innerText = levels[currentLevel].name;
+            document.getElementById('main-game-area').style.display = "flex";
+            document.getElementById('main-game-area').style.opacity = "1";
+            document.getElementById('reveal-card').style.display = "none";
+            document.getElementById('reveal-card').classList.remove('flipped');
+            renderBoard();
+            renderPieces();
+        }
+
+        function renderBoard() {
+            const board = document.getElementById('puzzle-board');
+            board.innerHTML = '';
+            board.style.gridTemplateColumns = `repeat(${gridSize}, 1fr)`;
+            for (let i = 0; i < gridSize * gridSize; i++) {
+                const zone = document.createElement('div');
+                zone.classList.add('drop-zone');
+                zone.dataset.index = i;
+                zone.ondragover = e => e.preventDefault();
+                zone.ondrop = handleDrop;
+                board.appendChild(zone);
+            }
+        }
+
+        function renderPieces() {
+            const container = document.getElementById('pieces-container');
+            container.innerHTML = '';
+            const level = levels[currentLevel];
+            let pieces = [];
+            const pSize = boardSize / gridSize;
+
+            for (let i = 0; i < gridSize * gridSize; i++) {
+                const piece = document.createElement('div');
+                piece.classList.add('piece');
+                piece.id = `piece-${i}`;
+                piece.draggable = true;
+                const r = Math.floor(i / gridSize);
+                const c = i % gridSize;
+                piece.style.width = `${pSize}px`;
+                piece.style.height = `${pSize}px`;
+                piece.style.backgroundImage = `url('${level.img}')`;
+                piece.style.backgroundSize = `${boardSize}px ${boardSize}px`;
+                piece.style.backgroundPosition = `-${c * pSize}px -${r * pSize}px`;
+                
+                piece.ondragstart = e => e.dataTransfer.setData('text', e.target.id);
+                piece.ontouchstart = handleTouchStart;
+                piece.ontouchmove = handleTouchMove;
+                piece.ontouchend = handleTouchEnd;
+                pieces.push(piece);
+            }
+            pieces.sort(() => Math.random() - 0.5);
+            pieces.forEach(p => container.appendChild(p));
+        }
+
+        let activePiece = null;
+        function handleTouchStart(e) {
+            if (this.classList.contains('fixed')) return;
+            activePiece = this;
+            activePiece.style.position = 'fixed';
+            activePiece.style.zIndex = '1000';
+        }
+        function handleTouchMove(e) {
+            if (!activePiece) return;
+            e.preventDefault();
+            const touch = e.touches[0];
+            activePiece.style.left = (touch.clientX - activePiece.offsetWidth / 2) + 'px';
+            activePiece.style.top = (touch.clientY - activePiece.offsetHeight / 2) + 'px';
+        }
+        function handleTouchEnd(e) {
+            if (!activePiece) return;
+            const touch = e.changedTouches[0];
+            activePiece.style.display = 'none';
+            const elementBelow = document.elementFromPoint(touch.clientX, touch.clientY);
+            activePiece.style.display = 'block';
+            const zone = elementBelow ? elementBelow.closest('.drop-zone') : null;
+            if (zone && !zone.hasChildNodes() && activePiece.id.split('-')[1] === zone.dataset.index) {
+                zone.appendChild(activePiece);
+                activePiece.style.position = 'relative';
+                activePiece.style.left = '0';
+                activePiece.style.top = '0';
+                activePiece.classList.add('fixed');
+                activePiece.style.width = "100%";
+                activePiece.style.height = "100%";
+                activePiece.style.backgroundSize = `${(boardSize/gridSize) * gridSize}px auto`;
+                checkWin();
+            } else {
+                activePiece.style.position = 'relative';
+                activePiece.style.left = '0';
+                activePiece.style.top = '0';
+                document.getElementById('pieces-container').appendChild(activePiece);
+            }
+            activePiece = null;
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            const id = e.dataTransfer.getData('text');
+            const piece = document.getElementById(id);
+            const zone = e.currentTarget;
+            if (id.split('-')[1] === zone.dataset.index && !zone.hasChildNodes()) {
+                zone.appendChild(piece);
+                piece.classList.add('fixed');
+                piece.style.width = "100%";
+                piece.style.height = "100%";
+                piece.style.backgroundSize = `${zone.clientWidth * gridSize}px auto`;
+                checkWin();
+            }
+        }
+
+        function checkWin() {
+            const count = document.getElementById('puzzle-board').querySelectorAll('.fixed').length;
+            if (count === gridSize * gridSize) {
+                setTimeout(() => {
+                    const level = levels[currentLevel];
+                    document.getElementById('main-game-area').style.display = "none";
+                    document.getElementById('reveal-card').style.display = "block";
+                    document.getElementById('full-img-view').src = level.img;
+                    document.getElementById('info-title').innerText = level.name;
+                    document.getElementById('info-desc').innerText = level.desc;
+                    setTimeout(() => document.getElementById('reveal-card').classList.add('flipped'), 100);
+                }, 500);
+            }
+        }
+
+        function nextLevel() {
+            currentLevel = (currentLevel + 1) % levels.length;
+            localStorage.setItem('chimalpa_puzzle_lvl', currentLevel);
+            initGame(gridSize);
+        }
+
+        function resetProgress() {
+            if(confirm("Reiniciar progreso?")) {
+                localStorage.clear();
+                currentLevel = 0;
+                initGame(3);
+            }
+        }
+
+        window.onload = () => initGame(3);
+    </script>
+</body>
+</html>

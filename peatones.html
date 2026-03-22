@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peatones | Cultura Vial Chimalpa</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* --- ESTILOS BASE --- */
+        body { background-color: #f8f9fa; color: #212529; font-family: 'Inter', sans-serif; margin: 0; }
+
+        header {
+            background-color: #ffffff; display: flex; align-items: center; padding: 5px 5%;
+            position: fixed; width: 100%; top: 0; z-index: 1000;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05); border-bottom: 3px solid #008784;
+            transition: top 0.4s ease-in-out; box-sizing: border-box;
+        }
+        .header-hidden { top: -150px; }
+        .menu-btn { font-size: 26px; color: #008784; cursor: pointer; margin-right: 20px; }
+        #main-logo { height: 70px; width: auto; }
+
+        .detail-page { padding: 40px 5%; min-height: 100vh; max-width: 1200px; margin: 0 auto; }
+        .spacer-top { height: 90px; }
+        .back-btn { color: #008784; text-decoration: none; font-weight: bold; display: inline-block; margin-bottom: 30px; transition: 0.3s; }
+        .back-btn:hover { transform: translateX(-5px); }
+
+        /* --- SUBMENÚ ORIGINAL --- */
+        .submenu-peatones { display: flex; justify-content: center; gap: 12px; margin-bottom: 60px; flex-wrap: wrap; }
+        .btn-cat { padding: 12px 25px; border-radius: 8px; text-decoration: none; font-weight: 700; transition: 0.3s; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); border: none; min-width: 140px; cursor: pointer; font-size: 0.9rem; }
+        .btn-prev { background-color: #f1c40f; color: #333; }
+        .btn-rest { background-color: #e74c3c; color: #fff; }
+        .btn-info { background-color: #3498db; color: #fff; }
+        .btn-infra { background-color: #008784; color: #fff; }
+        .btn-cat:hover { transform: translateY(-3px); filter: brightness(1.1); }
+
+        /* --- MODAL DE INFOGRAFÍAS (VENTANA EMERGENTE) --- */
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85); z-index: 2000; justify-content: center;
+            align-items: center; padding: 20px; backdrop-filter: blur(8px);
+        }
+        .modal-box {
+            background: #fdfdfd; width: 95%; max-width: 1100px; max-height: 92vh;
+            border-radius: 25px; position: relative; padding: 50px 30px; overflow-y: auto;
+            text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.3); border: 1px solid #eee;
+        }
+        .infra-gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; margin-bottom: 40px; }
+        .infra-card { background: #fff; border-radius: 15px; overflow: hidden; border: 1px solid #f0f0f0; display: flex; flex-direction: column; cursor: pointer; transition: 0.3s; }
+        .infra-card:hover { transform: translateY(-5px); border-color: #008784; }
+        .infra-img-wrapper { width: 100%; height: 250px; overflow: hidden; }
+        .infra-img-wrapper img { width: 100%; height: 100%; object-fit: cover; }
+        .infra-text { padding: 20px; border-top: 1px solid #eee; }
+        .close-modal-btn { position: absolute; top: 20px; right: 25px; font-size: 40px; color: #ccc; cursor: pointer; font-weight: 800; }
+
+        /* --- ZOOM MODAL --- */
+        .zoom-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 3000; justify-content: center; align-items: center; padding: 20px; cursor: pointer; }
+        .zoom-content { max-width: 95%; max-height: 90vh; border-radius: 10px; }
+
+        /* --- SECCIONES SEÑALES --- */
+        .section-box { margin-bottom: 80px; }
+        .category-title { font-size: 1.8rem; margin-bottom: 30px; padding-bottom: 10px; border-bottom: 3px solid #ddd; text-transform: uppercase; font-weight: 800; }
+        .color-prev { border-color: #f1c40f; color: #d4ac0d; }
+        .color-rest { border-color: #e74c3c; color: #c0392b; }
+        .color-info { border-color: #3498db; color: #2980b9; }
+
+        .grid-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; }
+        .signal-card { background: #ffffff; padding: 30px; border-radius: 15px; text-align: center; display: flex; flex-direction: column; align-items: center; box-shadow: 0 10px 30px rgba(0,0,0,0.05); transition: 0.3s ease; border: 1px solid #eee; }
+        .img-wrapper { width: 150px; height: 150px; background: #fcfcfc; padding: 15px; margin-bottom: 20px; display: flex; justify-content: center; align-items: center; border-radius: 10px; border: 1px solid #f0f0f0; }
+        .img-wrapper img { width: 100%; height: 100%; object-fit: contain; }
+        
+        footer { text-align: center; padding: 40px; background-color: #1a1a1a; color: #888; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+    <div id="zoomModal" class="zoom-overlay" onclick="closeZoom()">
+        <img class="zoom-content" id="imgZoomed">
+    </div>
+
+    <div id="infraModal" class="modal-overlay">
+        <div class="modal-box">
+            <span class="close-modal-btn" onclick="toggleModal()">&times;</span>
+            <h2 style="font-weight: 800; color: #008784; margin-bottom: 10px; font-size: 2.2rem;">Material Visual Peatonal </h2>
+            <p style="color: #777; margin-bottom: 40px;">Toca una tarjeta para ampliar la información.</p>
+            
+            <div class="infra-gallery-grid">
+                
+                <article class="infra-card" onclick="openZoom('assets/FOTO_1.jpg')">
+                    <div class="infra-img-wrapper">
+                        <img src="assets/FOTO_1.jpg" alt="Info Peatón">
+                    </div>
+                </article>
+
+                <article class="infra-card" onclick="openZoom('assets/FOTO_2.jpg')">
+                    <div class="infra-img-wrapper">
+                        <img src="assets/FOTO_2.jpg" alt="Info Peatón">
+                    </div>
+                </article>
+
+                <article class="infra-card" onclick="openZoom('assets/FOTO_3.jpg')">
+                    <div class="infra-img-wrapper">
+                        <img src="assets/FOTO_3.jpg" alt="Info Peatón">
+                    </div>
+                </article>
+
+            </div>
+            <button onclick="toggleModal()" style="padding: 12px 30px; background: #333; color: #fff; border: none; border-radius: 8px; font-weight: 700; cursor: pointer;">CERRAR VENTANA</button>
+        </div>
+    </div>
+
+    <header id="main-header">
+        <div class="menu-btn" onclick="openNav()"><i class="fas fa-bars"></i></div>
+        <div class="logo-container">
+            <a href="index.html"><img src="assets/logo.png" alt="Logo Chimalpa" id="main-logo"></a>
+        </div>
+    </header>
+
+    <div class="detail-page">
+        <div class="spacer-top"></div>
+        <a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i> Volver al Inicio</a>
+
+        <h1 style="text-align: center; margin-bottom: 10px; font-weight: 800; font-size: 2.5rem;">Seguridad para Peatones</h1>
+        <p style="text-align: center; color: #666; margin-bottom: 40px;">Prioridad #1 en la vía pública</p>
+
+        <div class="submenu-peatones">
+            <a href="#preventivas" class="btn-cat btn-prev">PREVENTIVAS</a>
+            <a href="#restrictivas" class="btn-cat btn-rest">RESTRICTIVAS</a>
+            <a href="#informativas" class="btn-cat btn-info">INFORMATIVAS</a>
+            <button class="btn-cat btn-infra" onclick="toggleModal()">INFOGRAFÍAS</button>
+        </div>
+
+        <section id="preventivas" class="section-box">
+            <h2 class="category-title color-prev">PREVENTIVAS (AMARILLAS)</h2>
+            <div class="grid-gallery">
+                <div class="signal-card">
+                    <div class="img-wrapper"><img src="assets/sp-peaton.png"></div>
+                    <h3>Paso de Peatones</h3>
+                    <p>Indica la zona donde los conductores deben ceder el paso.</p>
+                </div>
+                <div class="signal-card">
+                    <div class="img-wrapper"><img src="assets/sp-escolar.png"></div>
+                    <h3>Zona Escolar</h3>
+                    <p>Presencia de centros educativos.</p>
+                </div>
+                <div class="signal-card">
+                    <div class="img-wrapper"><img src="assets/sp-hospital.png"></div>
+                    <h3>Hospital / Discapacidad</h3>
+                    <p>Zona de cruce para personas con movilidad limitada.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="restrictivas" class="section-box">
+            <h2 class="category-title color-rest">RESTRICTIVAS (ROJAS)</h2>
+            <div class="grid-gallery">
+                <div class="signal-card">
+                    <div class="img-wrapper"><img src="assets/sr-no-peaton.png"></div>
+                    <h3>Prohibido el Paso</h3>
+                    <p>Zonas de alta peligrosidad peatonal.</p>
+                </div>
+                <div class="signal-card">
+                    <div class="img-wrapper"><img src="assets/sr-velocidad.png"></div>
+                    <h3>Límite de Velocidad</h3>
+                    <p>Reduce riesgos fatales para el peatón.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="informativas" class="section-box">
+            <h2 class="category-title color-info">INFORMATIVAS (AZULES)</h2>
+            <div class="grid-gallery">
+                <div class="signal-card">
+                    <div class="img-wrapper"><img src="assets/si-puente.png"></div>
+                    <h3>Paso a Desnivel</h3>
+                    <p>Ubicación de puentes o túneles seguros.</p>
+                </div>
+                <div class="signal-card">
+                    <div class="img-wrapper"><img src="assets/si-zona-peatonal.png"></div>
+                    <h3>Zona Peatonal</h3>
+                    <p>Áreas exclusivas para caminar.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Chimalpa | Cultura Vial Chimalpa</p>
+        <p style="font-size: 0.7rem; margin-top: 10px; opacity: 0.6;">San Francisco Chimalpa, Edo. Mex.</p>
+    </footer>
+
+    <script>
+        function toggleModal() {
+            const m = document.getElementById('infraModal');
+            m.style.display = (m.style.display === 'flex') ? 'none' : 'flex';
+            document.body.style.overflow = (m.style.display === 'flex') ? 'hidden' : 'auto';
+        }
+        function openZoom(s) {
+            document.getElementById('zoomModal').style.display = 'flex';
+            document.getElementById('imgZoomed').src = s;
+        }
+        function closeZoom() { document.getElementById('zoomModal').style.display = 'none'; }
+        window.onclick = function(e) { if (e.target == document.getElementById('infraModal')) toggleModal(); }
+        function openNav() { document.getElementById("mySideNav").style.width = "280px"; }
+        function closeNav() { document.getElementById("mySideNav").style.width = "0"; }
+    </script>
+</body>
+</html>

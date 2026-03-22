@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chimalpa | Cultura Vial Pro</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* --- ESTILOS GENERALES --- */
+        #main-header { padding: 5px 5%; }
+        #main-logo { height: 70px; width: auto; }
+        .spacer-top { height: 90px; }
+        .section-padding { padding: 80px 5%; }
+        .container { max-width: 1100px; margin: 0 auto; }
+
+        /* --- CARRUSEL HERO --- */
+        .carousel-container { position: relative; width: 100%; overflow: hidden; }
+        .carousel-slide { display: none; width: 100%; }
+        .center-piece-extra-large { display: block; margin: 0 auto; }
+        .fade { animation: fadeEffect 1.5s; }
+        @keyframes fadeEffect { from { opacity: 0.4; } to { opacity: 1; } }
+
+        /* --- SECCIÓN 1: JERARQUÍA (PIRÁMIDE) --- */
+        .movilidad-grid { display: flex; flex-direction: column; gap: 12px; margin-top: 30px; }
+        .movilidad-item {
+            display: flex; align-items: center; padding: 18px 25px; border-radius: 12px;
+            text-decoration: none; color: white; font-weight: 800; transition: 0.3s;
+        }
+        .prio-1 { background: linear-gradient(90deg, #2ecc71, #27ae60); width: 100%; }
+        .prio-2 { background: linear-gradient(90deg, #3498db, #2980b9); width: 95%; margin-left: 2.5%; }
+        .prio-3 { background: linear-gradient(90deg, #9b59b6, #8e44ad); width: 90%; margin-left: 5%; }
+        .prio-4 { background: linear-gradient(90deg, #f39c12, #e67e22); width: 85%; margin-left: 7.5%; }
+        .prio-5 { background: linear-gradient(90deg, #95a5a6, #7f8c8d); width: 80%; margin-left: 10%; }
+
+        /* --- ESTILOS PARA LAS NUEVAS SECCIONES --- */
+        .features-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px; max-width: 1100px; margin: 60px auto; padding: 0 20px;
+        }
+        .feature-card {
+            background: white; padding: 30px; border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05); border-bottom: 5px solid #008784;
+            transition: 0.3s; text-align: center;
+        }
+        .feature-card:hover { transform: translateY(-10px); }
+        .feature-card i { font-size: 2.5rem; color: #008784; margin-bottom: 20px; }
+        .feature-card h3 { color: #333; margin-bottom: 15px; font-weight: 800; }
+        .feature-card p { color: #666; line-height: 1.6; font-size: 0.95rem; }
+
+        .decalogo-section {
+            background-color: #008784; color: white; padding: 60px 20px; margin-top: 40px; text-align: center;
+        }
+        .decalogo-list {
+            max-width: 800px; margin: 30px auto 0; text-align: left;
+            display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+        }
+        .decalogo-item {
+            display: flex; align-items: center; gap: 15px; background: rgba(255,255,255,0.1);
+            padding: 15px; border-radius: 10px;
+        }
+
+        .stats-section {
+            padding: 60px 20px; display: flex; justify-content: center; gap: 50px; 
+            flex-wrap: wrap; background: #fff;
+        }
+
+        /* --- SECCIÓN PROTOTIPO (ESTILOS) --- */
+        .prototipo-flex { display: flex; align-items: center; gap: 50px; flex-wrap: wrap; margin: 40px 0; }
+        .prototipo-img-box {
+            flex: 1; min-width: 300px; background: #fff; padding: 15px;
+            border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+        .prototipo-img-box img { width: 100%; border-radius: 10px; }
+        .prototipo-text { flex: 1.2; min-width: 300px; text-align: left; }
+        .badge-prototipo { 
+            background: #e74c3c; color: white; padding: 5px 15px; 
+            border-radius: 20px; font-size: 0.8rem; font-weight: 800; 
+        }
+
+        /* --- SECCIÓN 3: GALERÍA DE CLASES --- */
+        .bg-light { background-color: #f8f9fa; }
+        .galeria-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px; margin-top: 40px;
+        }
+        .galeria-card {
+            background: white; border-radius: 15px; overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-bottom: 4px solid #008784;
+        }
+        .galeria-card img { width: 100%; height: 200px; object-fit: cover; }
+        .galeria-info { padding: 20px; text-align: left; }
+
+        /* --- SECCIÓN 4: BOTÓN JUEGOS --- */
+        .btn-juegos-final {
+            background-color: #008784; color: white; padding: 20px 50px;
+            border-radius: 50px; text-decoration: none; font-weight: 800;
+            display: inline-block; transition: 0.3s; box-shadow: 0 10px 20px rgba(0,135,132,0.3);
+        }
+        .btn-juegos-final:hover { transform: scale(1.05); filter: brightness(1.1); }
+
+        @media (max-width: 768px) {
+            .movilidad-item { width: 100% !important; margin-left: 0 !important; }
+            .decalogo-list { grid-template-columns: 1fr; }
+            .prototipo-text { text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <header id="main-header">
+        <div class="menu-btn" onclick="openNav()"><i class="fas fa-bars"></i></div>
+        <div class="logo-container"><img src="assets/logo.png" alt="Logo Chimalpa" id="main-logo"></div>
+    </header>
+
+    <div id="mySideNav" class="side-menu" style="height: 100%; width: 0; position: fixed; z-index: 2000; top: 0; left: 0; background-color: #111; overflow-x: hidden; transition: 0.5s; padding-top: 60px;">
+        <a href="javascript:void(0)" class="close-btn" onclick="closeNav()" style="position: absolute; top: 0; right: 25px; font-size: 36px; color:white; text-decoration:none;">&times;</a>
+        <a href="#hero" onclick="closeNav()" style="padding: 8px 32px; text-decoration: none; font-size: 20px; color: #818181; display: block;">Inicio</a>
+        <a href="#infografia" onclick="closeNav()" style="padding: 8px 32px; text-decoration: none; font-size: 20px; color: #818181; display: block;">Pirámide Vial</a>
+        <a href="#prototipo" onclick="closeNav()" style="padding: 8px 32px; text-decoration: none; font-size: 20px; color: #818181; display: block;">Prototipo</a>
+        <a href="#clases" onclick="closeNav()" style="padding: 8px 32px; text-decoration: none; font-size: 20px; color: #818181; display: block;">Capacitaciones</a>
+        <a href="juegos.html" onclick="closeNav()" style="padding: 8px 32px; text-decoration: none; font-size: 20px; color: white; display: block;"><i class="fas fa-gamepad"></i> Juegos</a>
+    </div>
+
+    <main>
+        <div class="spacer-top"></div>
+
+        <section id="hero" class="hero">
+            <div class="hero-text" style="text-align: center; padding: 40px 20px;">
+                <h1 style="font-weight: 800; font-size: 2.5rem;">Educación y Seguridad Vial</h1>
+                <p style="color: #ffffff;">Chimalpa Conduce Seguro: Transformando nuestra comunidad con responsabilidad y cultura vial.</p>
+            </div>
+            <div class="main-image-wrapper">
+                <div class="carousel-container" id="swipe-container">
+                    <div class="carousel-slide fade"><img src="assets/vial.png" class="center-piece-extra-large"></div>
+                    <div class="carousel-slide fade"><img src="assets/vial2.png" class="center-piece-extra-large"></div>
+                    <div class="carousel-slide fade"><img src="assets/vial3.png" class="center-piece-extra-large"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="infografia" class="section-padding container">
+            <h2 style="font-weight: 800; text-align: center;">Jerarquía de Movilidad Urbana</h2>
+            <div class="movilidad-grid">
+                <a href="peatones.html" class="movilidad-item prio-1"><i class="fas fa-walking"></i> Peatones <i class="fas fa-chevron-right" style="margin-left:auto"></i></a>
+                <a href="ciclistas.html" class="movilidad-item prio-2"><i class="fas fa-bicycle"></i> Ciclistas <i class="fas fa-chevron-right" style="margin-left:auto"></i></a>
+                <a href="transporte-publico.html" class="movilidad-item prio-3"><i class="fas fa-bus"></i> Transporte Público <i class="fas fa-chevron-right" style="margin-left:auto"></i></a>
+                <a href="carga.html" class="movilidad-item prio-4"><i class="fas fa-truck"></i> Carga <i class="fas fa-chevron-right" style="margin-left:auto"></i></a>
+                <a href="autos-motos.html" class="movilidad-item prio-5"><i class="fas fa-car"></i> Autos y Motos <i class="fas fa-chevron-right" style="margin-left:auto"></i></a>
+            </div>
+        </section>
+
+        <section id="mision" class="features-grid">
+            <div class="feature-card">
+                <i class="fas fa-bullseye"></i>
+                <h3>Nuestra Misión</h3>
+                <p>Reducir los incidentes viales en Chimalpa mediante educación interactiva y concientización.</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-eye"></i>
+                <h3>Nuestra Visión</h3>
+                <p>Ser una comunidad modelo en el Estado de México basada en el respeto a la movilidad urbana.</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-hands-helping"></i>
+                <h3>Compromiso</h3>
+                <p>Trabajamos de la mano con los habitantes para promover soluciones de seguridad vial.</p>
+            </div>
+        </section>
+
+        <section id="prototipo" class="section-padding container">
+            <div class="prototipo-flex">
+                <div class="prototipo-img-box">
+                    <img src="assets/prototipo.jpg" alt="Prototipo Físico TESH">
+                </div>
+                <div class="prototipo-text">
+                    <span class="badge-prototipo">SAFEVISION</span>
+                    <h2 style="font-weight: 800; margin-top: 15px; color: #333;">Ingeniería al Servicio Vial</h2>
+                    <p style="color: #666; line-height: 1.6;">
+                        Informacion que Ajarid pondra.
+                    </p>
+                    <p style="font-weight: 700; color: #008784;">el lema del prototipo.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="decalogo-section">
+            <h2 style="font-weight: 800;">Reglas de Oro en Chimalpa</h2>
+            <div class="decalogo-list">
+                <div class="decalogo-item"><i class="fas fa-check-circle"></i> Usa siempre el cinturón.</div>
+                <div class="decalogo-item"><i class="fas fa-check-circle"></i> Respeta zonas escolares.</div>
+                <div class="decalogo-item"><i class="fas fa-check-circle"></i> Cede el paso al peatón.</div>
+                <div class="decalogo-item"><i class="fas fa-check-circle"></i> No uses el celular al conducir.</div>
+            </div>
+        </section>
+
+        <section class="stats-section">
+            <div style="text-align: center;">
+                <h2 style="color: #008784; font-size: 3rem; margin: 0; font-weight: 800;">90%</h2>
+                <p style="color: #666; font-weight: 700;">Accidentes prevenibles</p>
+            </div>
+            <div style="text-align: center;">
+                <h2 style="color: #008784; font-size: 3rem; margin: 0; font-weight: 800;">1.5m</h2>
+                <p style="color: #666; font-weight: 700;">Distancia al ciclista</p>
+            </div>
+            <div style="text-align: center;">
+                <h2 style="color: #008784; font-size: 3rem; margin: 0; font-weight: 800;">0</h2>
+                <p style="color: #666; font-weight: 700;">Distracciones permitidas</p>
+            </div>
+        </section>
+
+        <section id="clases" class="section-padding bg-light">
+            <div class="container">
+                <h2 style="font-weight: 800; text-align: center;">Evidencia de Capacitación</h2>
+                <p style="color: #666; text-align: center; margin-bottom: 40px;">Impacto real en la comunidad de San Francisco Chimalpa.</p>
+                <div class="galeria-grid">
+                    <div class="galeria-card">
+                        <img src="assets/clase1.jpg" alt="Clase Chimalpa">
+                        <div class="galeria-info"><h3>Talleres Comunitarios</h3><p>Explicación del reglamento a conductores locales.</p></div>
+                    </div>
+                    <div class="galeria-card">
+                        <img src="assets/clase2.jpg" alt="Clase Chimalpa">
+                        <div class="galeria-info"><h3>Educación Infantil</h3><p>Concientización en escuelas de la zona.</p></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-padding container" style="text-align: center;">
+            <h2 style="font-weight: 800; margin-bottom: 20px;">¿Listo para poner a prueba tus conocimientos?</h2>
+            <a href="juegos.html" class="btn-juegos-final">
+                <i class="fas fa-gamepad"></i> IR A LA ZONA DE JUEGOS
+            </a>
+        </section>
+    </main>
+
+    <footer style="text-align: center; padding: 40px 20px; background: #f1f1f1;">
+        <p>&copy; 2026 Chimalpa | Cultura Vial Chimalpa</p>
+        <p style="font-size: 0.7rem; margin-top: 10px; opacity: 0.6;">San Francisco Chimalpa, Edo. Mex.</p>
+    </footer>
+
+    <script>
+        let slideIndex = 1;
+        let slideTimer;
+        showSlides(slideIndex);
+        resetAutoSlide();
+        function plusSlides(n) { showSlides(slideIndex += n); resetAutoSlide(); }
+        function showSlides(n) {
+            let slides = document.getElementsByClassName("carousel-slide");
+            if (n > slides.length) {slideIndex = 1}    
+            if (n < 1) {slideIndex = slides.length}
+            for (let i = 0; i < slides.length; i++) { slides[i].style.display = "none"; }
+            slides[slideIndex-1].style.display = "block";  
+        }
+        function resetAutoSlide() { clearInterval(slideTimer); slideTimer = setInterval(() => { plusSlides(1); }, 4000); }
+        function openNav() { document.getElementById("mySideNav").style.width = "280px"; }
+        function closeNav() { document.getElementById("mySideNav").style.width = "0"; }
+    </script>
+</body>
+</html>
